@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tus Resultados | IMC Tracker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Importamos la librería para las gráficas (Chart.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --color-primario: #00aeff;
+            --color-secundario: #00ff87;
+            --color-fondo: #0a0a1a;
+            --color-texto: #e0e0e0;
+            --color-bajo-peso: #3498db;
+            --color-normal: #2ecc71;
+            --color-sobrepeso: #f1c40f;
+            --color-obesidad: #e74c3c;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%;
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            overflow-x: hidden;
+        }
+
+        #particles-js {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+        }
+
+        .main-container {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 30px; padding: 40px 20px; min-height: 100vh; box-sizing: border-box;
+        }
+
+        .card {
+            background-color: rgba(20, 20, 40, 0.7);
+            border: 1px solid var(--color-primario);
+            border-radius: 15px; padding: 30px 40px;
+            width: 100%; max-width: 800px;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(0, 174, 255, 0.15);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .resultado-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .resultado-display { text-align: center; }
+        .resultado-display h2 { font-size: 1.8rem; color: var(--color-primario); text-shadow: 0 0 8px var(--color-primario); margin-bottom: 10px; }
+        .resultado-display p { font-size: 1.2rem; margin: 5px 0; }
+        #imc-valor { 
+            font-size: 5rem; 
+            font-weight: 700; 
+            line-height: 1;
+            margin: 20px 0;
+            transition: text-shadow 0.5s ease;
+        }
+        #imc-categoria { font-weight: 700; }
+
+        .grafica-container {
+            height: 150px;
+            position: relative;
+        }
+
+        .separador {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--color-primario), transparent);
+            margin: 40px 0;
+        }
+
+        .consejos-container h3 {
+            font-size: 1.5rem;
+            color: var(--color-secundario);
+            text-shadow: 0 0 5px var(--color-secundario);
+            border-bottom: 1px solid var(--color-secundario);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .consejos-container ul { list-style: none; padding: 0; }
+        .consejos-container li {
+            background-color: rgba(0, 255, 135, 0.1);
+            border-left: 3px solid var(--color-secundario);
+            padding: 15px; margin-bottom: 10px; border-radius: 0 8px 8px 0;
+            font-size: 0.9rem; line-height: 1.5;
+        }
+
+        .btn-volver {
+            display: block; width: fit-content; margin: 40px auto 0 auto;
+            background: transparent; border: 2px solid var(--color-primario);
+            border-radius: 50px; padding: 12px 30px; color: var(--color-primario);
+            font-family: 'Orbitron', sans-serif; font-size: 1rem; cursor: pointer;
+            text-decoration: none; text-align: center;
+            transition: all 0.3s ease;
+        }
+        .btn-volver:hover { background-color: var(--color-primario); color: var(--color-fondo); }
+            margin-top: 40px;
+            padding: 25px;
+            border: 1px solid var(--color-secundario);
+            border-radius: 10px;
+            background-color: rgba(0, 255, 135, 0.05);
+            text-align: center;
+        }
+        .share-container h3 {
+            margin-top: 0;
+            color: var(--color-secundario);
+            font-size: 1.2rem;
+        }
+        .share-container p { font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; }
+
+        .link-box {
+            display: flex;
+            gap: 10px;
+        }
+        #share-link {
+            flex-grow: 1;
+            background-color: rgba(10, 10, 26, 0.8);
+            border: 1px solid var(--color-primario);
+            color: var(--color-texto);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+        }
+        #copy-link-btn {
+            border-color: var(--color-secundario);
+            color: var(--color-secundario);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="main-container">
+        <main class="card">
+            <div class="resultado-grid">
+                <div class="resultado-display">
+                    <h2 id="saludo">¡Hola!</h2>
+                    <p>Tu IMC es:</p>
+                    <div id="imc-valor">0.0</div>
+                    <p>Clasificación: <span id="imc-categoria">...</span></p>
+                </div>
+
+                <div class="grafica-container">
+                    <canvas id="imc-chart"></canvas>
+                </div>
+            </div>
+
+            <hr class="separador">
+
+            <div id="consejos-container" class="consejos-container">
+                <h3>Recomendaciones para ti:</h3>
+                <ul id="lista-consejos"></ul>
+            </div>
+
+            <div class="share-container">
+                <h3>Comparte el Plan Personalizado</h3>
+                <p>Copia este enlace único y envíalo al usuario para que pueda acceder a sus recomendaciones de alimentación y ejercicio.</p>
+                <div class="link-box">
+                    <input type="text" id="share-link" readonly value="Generando enlace...">
+                    <button id="copy-link-btn" class="btn-volver">Copiar</button>
+                </div>
+            </div>
+
+            <a href="procedimiento.html" class="btn-volver">Registrar otra persona</a>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        // --- CONFIGURACIÓN VISUAL ---
+        particlesJS('particles-js', {
+            "particles": { "number": { "value": 80, "density": { "enable": true, "value_area": 800 } }, "color": { "value": "#00aeff" }, "shape": { "type": "circle" }, "opacity": { "value": 0.5, "random": true }, "size": { "value": 3, "random": true }, "line_linked": { "enable": true, "distance": 150, "color": "#00ff87", "opacity": 0.4, "width": 1 }, "move": { "enable": true, "speed": 2, "direction": "none", "out_mode": "out" } },
+            "interactivity": { "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" } }, "modes": { "repulse": { "distance": 100 }, "push": { "particles_nb": 4 } } }
+        });
+
+        // --- DATOS JSON CON CONSEJOS ---
+        const datosConsejos = {
+            bajo_peso: {
+                categoria: "Bajo Peso",
+                color: "var(--color-bajo-peso)",
+                consejos: [
+                    "Considera aumentar la ingesta de alimentos ricos en nutrientes y calorías saludables como frutos secos, aguacates y proteínas.",
+                    "Realiza comidas más frecuentes durante el día, incluyendo snacks saludables entre comidas principales.",
+                    "Consulta a un profesional de la salud o nutricionista para diseñar un plan de alimentación adecuado para ti."
+                ]
+            },
+            normal: {
+                categoria: "Peso Normal",
+                color: "var(--color-normal)",
+                consejos: [
+                    "¡Felicidades! Mantén un estilo de vida activo y una dieta balanceada para conservar tu estado de salud.",
+                    "Continúa realizando actividad física regularmente, combinando ejercicios cardiovasculares y de fuerza.",
+                    "Asegúrate de tener una dieta variada que incluya frutas, verduras, proteínas magras y granos integrales."
+                ]
+            },
+            sobrepeso: {
+                categoria: "Sobrepeso",
+                color: "var(--color-sobrepeso)",
+                consejos: [
+                    "Incrementa tu actividad física diaria. Caminar 30 minutos al día puede hacer una gran diferencia.",
+                    "Revisa el tamaño de las porciones y prioriza el consumo de verduras, frutas y proteínas magras.",
+                    "Limita el consumo de bebidas azucaradas, alimentos procesados y grasas saturadas."
+                ]
+            },
+            obesidad: {
+                categoria: "Obesidad",
+                color: "var(--color-obesidad)",
+                consejos: [
+                    "Es fundamental buscar el apoyo de un profesional de la salud para crear un plan de manejo de peso seguro y efectivo.",
+                    "Incorpora ejercicio de bajo impacto como natación o ciclismo para proteger tus articulaciones.",
+                    "Enfócate en cambios de estilo de vida sostenibles a largo plazo en lugar de dietas extremas."
+                ]
+            }
+        };
+
+        // --- LÓGICA DE LA PÁGINA ---
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const imc = parseFloat(params.get('imc'));
+            const nombre = params.get('nombre');
+            const registroId = params.get('id'); // Obtenemos el ID del registro
+
+            if (!imc || !nombre || !registroId) {
+                document.querySelector('.card').innerHTML = '<h2>Error: No se encontraron datos.</h2><a href="/index.html" class="btn-volver">Volver al inicio</a>';
+                return;
+            }
+
+            document.getElementById('saludo').textContent = `¡Hola, ${nombre}!`;
+            document.getElementById('imc-valor').textContent = imc.toFixed(2);
+
+            const imcValorEl = document.getElementById('imc-valor');
+            imcValorEl.textContent = imc.toFixed(1);
+
+            let categoriaKey;
+            if (imc < 18.5) categoriaKey = 'bajo_peso';
+            else if (imc < 25) categoriaKey = 'normal';
+            else if (imc < 30) categoriaKey = 'sobrepeso';
+            else categoriaKey = 'obesidad';
+
+            const datosCategoria = datosConsejos[categoriaKey];
+            const categoriaSpan = document.getElementById('imc-categoria');
+            categoriaSpan.textContent = datosCategoria.categoria;
+            categoriaSpan.style.color = datosCategoria.color;
+            imcValorEl.style.textShadow = `0 0 15px ${datosCategoria.color}, 0 0 30px ${datosCategoria.color}`;
+
+            const listaConsejos = document.getElementById('lista-consejos');
+            listaConsejos.innerHTML = '';
+            datosCategoria.consejos.forEach(consejo => {
+                const li = document.createElement('li');
+                li.textContent = consejo;
+                listaConsejos.appendChild(li);
+            });
+
+            renderizarGrafica(imc, categoriaKey);
+
+            // Lógica para generar y copiar el enlace
+            const shareLinkInput = document.getElementById('share-link');
+            const copyLinkBtn = document.getElementById('copy-link-btn');
+            
+            const baseUrl = window.location.origin;
+            const menuUrl = `${baseUrl}/menu.html?id=${registroId}`;
+            shareLinkInput.value = menuUrl;
+
+            copyLinkBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(menuUrl).then(() => {
+                    copyLinkBtn.textContent = '¡Copiado!';
+                    setTimeout(() => {
+                        copyLinkBtn.textContent = 'Copiar';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Error al copiar el enlace: ', err);
+                    alert('No se pudo copiar el enlace.');
+                });
+            });
+
+        });
+
+        function renderizarGrafica(imc, categoriaKey) {
+            const ctx = document.getElementById('imc-chart').getContext('2d');
+            const categorias = datosConsejos;
+            
+            const data = {
+                labels: ['Bajo Peso', 'Normal', 'Sobrepeso', 'Obesidad'],
+                datasets: [{
+                    data: [18.5, 24.9, 29.9, 40], // Límites superiores de cada categoría
+                    backgroundColor: [
+                        categorias.bajo_peso.color,
+                        categorias.normal.color,
+                        categorias.sobrepeso.color,
+                        categorias.obesidad.color
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 5,
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: data,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { display: false },
+                            min: 0,
+                            max: 40
+                        },
+                        y: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { color: 'var(--color-texto)', font: { family: "'Orbitron', sans-serif" } }
+                        }
+                    },
+                    // Plugin para dibujar el marcador del IMC del usuario
+                    plugins: [{
+                        afterDraw: chart => {
+                            const xAxis = chart.scales.x;
+                            const yAxis = chart.scales.y;
+                            const pixel = xAxis.getPixelForValue(imc);
+                            const ctx = chart.ctx;
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(pixel, yAxis.top);
+                            ctx.lineTo(pixel, yAxis.bottom);
+                            ctx.lineWidth = 3;
+                            ctx.strokeStyle = '#FFFFFF';
+                            ctx.stroke();
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.font = "bold 14px 'Orbitron'";
+                            ctx.textAlign = 'center';
+                            ctx.fillText(`TÚ: ${imc.toFixed(1)}`, pixel, yAxis.top - 5);
+                            ctx.restore();
+                        }
+                    }]
+                }
+            });
+        }
+    </script>
+</body>
+</html>

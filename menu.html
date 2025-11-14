@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Plan de Bienestar | IMC Tracker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-primario: #00aeff;
+            --color-secundario: #00ff87;
+            --color-fondo: #0a0a1a;
+            --color-texto: #e0e0e0;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            overflow: hidden;
+        }
+
+        #particles-js {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+        }
+
+        .main-container {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 30px; height: 100vh; padding: 20px; box-sizing: border-box;
+        }
+
+        .header { text-align: center; }
+
+        .title {
+            display: flex; align-items: center; gap: 15px; font-size: 2.5rem;
+            color: var(--color-primario);
+            text-shadow: 0 0 5px var(--color-primario), 0 0 15px var(--color-primario);
+        }
+
+        .title svg { width: 40px; height: 40px; filter: drop-shadow(0 0 8px var(--color-primario)); }
+
+        .card {
+            background-color: rgba(20, 20, 40, 0.7);
+            border: 1px solid var(--color-primario);
+            border-radius: 15px; padding: 40px 50px;
+            width: 100%; max-width: 600px;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(0, 174, 255, 0.15);
+            text-align: center;
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            color: var(--color-secundario);
+            text-shadow: 0 0 5px var(--color-secundario);
+            margin-top: 0;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .btn-plan {
+            display: block;
+            background: transparent;
+            border: 2px solid var(--color-primario);
+            border-radius: 50px; padding: 15px 30px; color: var(--color-primario);
+            font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; text-decoration: none; text-align: center;
+            transition: all 0.3s ease;
+        }
+        .btn-plan:hover { background-color: var(--color-primario); color: var(--color-fondo); }
+
+        .btn-plan.ejercicio {
+            border-color: var(--color-secundario);
+            color: var(--color-secundario);
+        }
+        .btn-plan.ejercicio:hover { background-color: var(--color-secundario); color: var(--color-fondo); }
+
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="main-container">
+        <header class="header">
+            <h1 class="title">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286Zm0 13.036h.008v.008h-.008v-.008Z" /></svg>
+                <span>IMC Tracker</span>
+            </h1>
+        </header>
+
+        <main class="card">
+            <h2>Tu Plan de Bienestar Personalizado</h2>
+            <p>Hemos preparado un conjunto de recomendaciones de alimentación y ejercicio basadas en tus resultados. Elige una opción para comenzar.</p>
+            <div class="button-container">
+                <a href="#" id="btn-alimentacion" class="btn-plan">Ver Plan de Alimentación</a>
+                <a href="#" id="btn-ejercicio" class="btn-plan ejercicio">Ver Rutina de Ejercicio</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS('particles-js', {
+            "particles": { "number": { "value": 80, "density": { "enable": true, "value_area": 800 } }, "color": { "value": "#00aeff" }, "shape": { "type": "circle" }, "opacity": { "value": 0.5, "random": true }, "size": { "value": 3, "random": true }, "line_linked": { "enable": true, "distance": 150, "color": "#00ff87", "opacity": 0.4, "width": 1 }, "move": { "enable": true, "speed": 2, "direction": "none", "out_mode": "out" } },
+            "interactivity": { "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" } } }
+        });
+
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const registroId = params.get('id');
+
+            if (!registroId) {
+                document.querySelector('.card').innerHTML = '<h2>Error: ID de registro no encontrado.</h2><p>Este enlace parece no ser válido. Por favor, solicita uno nuevo.</p>';
+                return;
+            }
+
+            document.getElementById('btn-alimentacion').href = `plan-aliment.html?id=${registroId}`;
+            document.getElementById('btn-ejercicio').href = `plan-ejercice.html?id=${registroId}`;
+        });
+    </script>
+
+</body>
+</html>

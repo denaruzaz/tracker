@@ -1,0 +1,99 @@
+{
+    "bajo_peso": {
+        "categoria": "Bajo Peso",
+        "alimentacion": {
+            "titulo": "Plan Nutricional para Aumento de Peso Saludable",
+            "descripcion": "El objetivo es aumentar la masa muscular y las reservas de energía de forma saludable, priorizando alimentos densos en nutrientes.",
+            "recomendaciones": [
+                {
+                    "grupo": "Desayuno",
+                    "opciones": ["Avena con leche entera, frutos secos, semillas y una cucharada de miel.", "Huevos revueltos con aguacate y pan integral.", "Batido de plátano, proteína en polvo, mantequilla de maní y leche."]
+                },
+                {
+                    "grupo": "Almuerzo",
+                    "opciones": ["Pechuga de pollo a la plancha con quinoa y vegetales salteados en aceite de oliva.", "Salmón al horno con batatas asadas y brócoli.", "Lentejas guisadas con arroz integral y un huevo duro."]
+                },
+                {
+                    "grupo": "Cena",
+                    "opciones": ["Carne de res magra con puré de papas y ensalada.", "Pasta integral con salsa boloñesa casera y queso parmesano.", "Tacos de pescado con tortillas de maíz, repollo y salsa de yogur."]
+                },
+                {
+                    "grupo": "Snacks",
+                    "opciones": ["Un puñado de almendras o nueces.", "Yogur griego con fruta.", "Aguacate con una pizca de sal."]
+                }
+            ]
+        },
+        "ejercicio": {
+            "titulo": "Rutina de Fuerza para Ganar Masa Muscular",
+            "descripcion": "Enfócate en ejercicios compuestos que trabajen varios grupos musculares a la vez. Realiza 3-4 sesiones por semana.",
+            "rutina": [
+                {"ejercicio": "Sentadillas (Squats)", "series": "3 series de 8-12 repeticiones"},
+                {"ejercicio": "Press de Banca (Bench Press)", "series": "3 series de 8-12 repeticiones"},
+                {"ejercicio": "Peso Muerto (Deadlift)", "series": "3 series de 6-8 repeticiones"},
+                {"ejercicio": "Dominadas (Pull-ups) o Remo con Barra", "series": "3 series al fallo o 8-12 repeticiones"},
+                {"ejercicio": "Press Militar (Overhead Press)", "series": "3 series de 8-12 repeticiones"}
+            ]
+        }
+    },
+    "normal": {
+        "categoria": "Peso Normal",
+        "alimentacion": {
+            "titulo": "Plan Nutricional para Mantenimiento y Bienestar",
+            "descripcion": "¡Felicidades! Tu plan se centra en mantener tu composición corporal y optimizar tu salud con una dieta variada y equilibrada.",
+            "recomendaciones": [
+                {"grupo": "Principios Clave", "opciones": ["Consume un arcoíris de frutas y verduras todos los días.", "Prioriza proteínas magras como pollo, pescado, tofu y legumbres.", "Elige carbohidratos complejos como avena, arroz integral y quinoa.", "Mantente bien hidratado con agua durante todo el día."]}
+            ]
+        },
+        "ejercicio": {
+            "titulo": "Rutina de Mantenimiento y Salud General",
+            "descripcion": "Combina entrenamiento de fuerza, cardiovascular y flexibilidad para un bienestar completo. Realiza actividad física la mayoría de los días de la semana.",
+            "rutina": [
+                {"ejercicio": "Entrenamiento de Fuerza", "series": "2-3 días por semana, trabajando todos los grupos musculares."},
+                {"ejercicio": "Cardio Moderado (Correr, Ciclismo, Nadar)", "series": "150 minutos por semana (ej. 30 min, 5 días)."},
+                {"ejercicio": "Flexibilidad y Movilidad (Yoga, Estiramientos)", "series": "Incorporar después de cada entrenamiento o en días de descanso."}
+            ]
+        }
+    },
+    "sobrepeso": {
+        "categoria": "Sobrepeso",
+        "alimentacion": {
+            "titulo": "Plan Nutricional para la Pérdida de Grasa",
+            "descripcion": "El objetivo es crear un déficit calórico sostenible, enfocándose en alimentos saciantes y nutritivos.",
+            "recomendaciones": [
+                {"grupo": "Control de Porciones", "opciones": ["Usa platos más pequeños.", "Sirve la mitad de tu plato con vegetales no almidonados.", "Bebe un vaso de agua antes de cada comida."]},
+                {"grupo": "Alimentos a Priorizar", "opciones": ["Verduras de hoja verde, brócoli, pimientos.", "Pollo sin piel, pescado blanco, huevos, legumbres.", "Frutas como bayas, manzanas y naranjas."]},
+                {"grupo": "Alimentos a Limitar", "opciones": ["Bebidas azucaradas y jugos.", "Comida rápida y alimentos ultraprocesados.", "Dulces, pasteles y snacks envasados."]}
+            ]
+        },
+        "ejercicio": {
+            "titulo": "Rutina para Quema de Grasa y Mejora Cardiovascular",
+            "descripcion": "Una combinación de cardio y fuerza es ideal para maximizar la quema de calorías y construir músculo, lo que acelera el metabolismo.",
+            "rutina": [
+                {"ejercicio": "Caminata Rápida o Trote Ligero", "series": "30-45 minutos, 4-5 días por semana."},
+                {"ejercicio": "Entrenamiento en Circuito", "series": "Realiza ejercicios como sentadillas, flexiones, planchas y saltos de tijera, uno tras otro, 3 veces por semana."},
+                {"ejercicio": "Levantamiento de Pesas", "series": "2-3 días por semana, enfocándose en movimientos compuestos."}
+            ]
+        }
+    },
+    "obesidad": {
+        "categoria": "Obesidad",
+        "alimentacion": {
+            "titulo": "Plan Nutricional Supervisado para un Cambio de Vida",
+            "descripcion": "Es crucial que este plan sea supervisado por un profesional de la salud. Estas son recomendaciones generales para comenzar.",
+            "recomendaciones": [
+                {"grupo": "Foco Principal", "opciones": ["Eliminar completamente las bebidas azucaradas.", "Basar cada comida en una fuente de proteína magra y vegetales.", "Cocinar en casa para controlar los ingredientes y las porciones."]},
+                {"grupo": "Apoyo Profesional", "opciones": ["Busca un nutricionista o dietista registrado.", "Considera unirte a un grupo de apoyo.", "Habla con tu médico sobre un enfoque integral."]}
+            ]
+        },
+        "ejercicio": {
+            "titulo": "Rutina de Inicio de Bajo Impacto",
+            "descripcion": "Comienza lentamente para construir una base sólida y evitar lesiones. La consistencia es más importante que la intensidad al principio.",
+            "rutina": [
+                {"ejercicio": "Caminata Diaria", "series": "Comienza con 10-15 minutos y aumenta gradualmente hasta 30-60 minutos."},
+                {"ejercicio": "Ejercicios Acuáticos (Aquagym)", "series": "Excelente para las articulaciones. 2-3 veces por semana."},
+                {"ejercicio Ciclismo Estacionario", "series": "Una forma de bajo impacto para mejorar la resistencia cardiovascular."},
+                {"ejercicio": "Ejercicios de Silla", "series": "Si la movilidad es un problema, busca rutinas de fuerza que se puedan hacer sentado."}
+            ]
+        }
+    }
+}

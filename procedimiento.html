@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Paciente | IMC Tracker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --color-primario: #00aeff;
+            --color-secundario: #00ff87;
+            --color-fondo: #0a0a1a;
+            --color-texto: #e0e0e0;
+            --color-exito: #00ff87;
+            --color-error: #ff3b3b;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            overflow-x: hidden;
+        }
+
+        #particles-js {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+        }
+
+        .main-container {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 30px; padding: 40px 20px; min-height: 100vh; box-sizing: border-box;
+        }
+
+        .header { text-align: center; }
+
+        .title {
+            display: flex; align-items: center; gap: 15px; font-size: 2.5rem;
+            color: var(--color-primario);
+            text-shadow: 0 0 5px var(--color-primario), 0 0 15px var(--color-primario);
+        }
+
+        .title svg { width: 40px; height: 40px; filter: drop-shadow(0 0 8px var(--color-primario)); }
+
+        .card {
+            background-color: rgba(20, 20, 40, 0.6);
+            border: 1px solid var(--color-primario);
+            border-radius: 15px; padding: 30px 40px;
+            width: 100%; max-width: 600px;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(0, 174, 255, 0.15);
+        }
+
+        .form-grid { display: grid; gap: 25px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        
+        .form-group label {
+            font-size: 1rem; color: var(--color-secundario);
+            text-shadow: 0 0 5px var(--color-secundario);
+        }
+
+        .form-group input {
+            background: transparent; border: 1px solid var(--color-primario);
+            border-radius: 8px; padding: 12px 15px; color: var(--color-texto);
+            font-family: 'Orbitron', sans-serif; font-size: 1rem; outline: none;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus { box-shadow: 0 0 10px var(--color-primario); }
+
+        .weight-section { border-top: 1px solid var(--color-primario); padding-top: 25px; }
+        .weight-options { display: flex; gap: 15px; margin-top: 10px; flex-wrap: wrap; }
+
+        .btn {
+            background: transparent; border: 2px solid var(--color-secundario);
+            border-radius: 50px; padding: 12px 25px; color: var(--color-secundario);
+            font-family: 'Orbitron', sans-serif; font-size: 1rem; cursor: pointer;
+            transition: all 0.3s ease; text-shadow: 0 0 5px var(--color-secundario);
+        }
+        .btn:hover { background-color: var(--color-secundario); color: var(--color-fondo); }
+        .btn-submit { width: 100%; margin-top: 30px; border-color: var(--color-primario); color: var(--color-primario); }
+        .btn-submit:hover { background-color: var(--color-primario); color: var(--color-fondo); }
+
+        #status-message {
+            text-align: center; margin-top: 20px; font-size: 1rem;
+            height: 20px; visibility: hidden; opacity: 0; transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="main-container">
+        <header class="header">
+            <h1 class="title">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+                <span>Registro de Paciente</span>
+            </h1>
+        </header>
+
+        <main class="card">
+            <form id="imc-form" class="form-grid">
+                <div class="form-group">
+                    <label for="nombre">Nombre Completo</label>
+                    <input type="text" id="nombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edad">Edad</label>
+                    <input type="number" id="edad" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="altura">Altura (en cm)</label>
+                    <input type="number" id="altura" required>
+                </div>
+
+                <div class="form-group weight-section">
+                    <label for="peso">Peso (en kg)</label>
+                    <input type="number" step="0.1" id="peso" required placeholder="Ingresa el peso manualmente">
+                    <div class="weight-options">
+                        <button type="button" id="btn-bluetooth" class="btn">Conectar Báscula</button>
+                        <button type="button" id="btn-manual" class="btn">Limpiar</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit">Calcular y Guardar</button>
+            </form>
+            <p id="status-message"></p>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 100, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#00aeff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": true },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#00ff87", "opacity": 0.4, "width": 1 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "out_mode": "out" }
+            },
+            "interactivity": {
+                "events": {
+                    "onhover": { "enable": true, "mode": "repulse" },
+                    "onclick": { "enable": true, "mode": "push" }
+                },
+                "modes": { "repulse": { "distance": 100 }, "push": { "particles_nb": 4 } }
+            }
+        });
+
+        const SUPABASE_URL = 'https://kbyqjeqbppxyphtwmvfo.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtieXFqZXFicHB4eXBodHdtdmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI0MDg4OTMsImV4cCI6MjA3Nzk4NDg5M30.f5EUp7aJ6Xn_ylnvMfhcl9R4i3lWRXmmLI81lgkEpTk';
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const form = document.getElementById('imc-form');
+        const statusMessage = document.getElementById('status-message');
+        const pesoInput = document.getElementById('peso');
+        const btnBluetooth = document.getElementById('btn-bluetooth');
+        const btnManual = document.getElementById('btn-manual');
+
+        btnManual.addEventListener('click', () => {
+            pesoInput.value = '';
+            pesoInput.focus();
+        });
+
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const nombre = document.getElementById('nombre').value;
+            const edad = parseInt(document.getElementById('edad').value);
+            const alturaCm = parseInt(document.getElementById('altura').value);
+            const pesoKg = parseFloat(pesoInput.value);
+
+            if (!nombre || isNaN(edad) || isNaN(alturaCm) || isNaN(pesoKg) || alturaCm <= 0 || pesoKg <= 0) {
+                mostrarMensaje('Por favor, completa todos los campos con valores válidos.', 'error');
+                return;
+            }
+
+            const alturaM = alturaCm / 100;
+            const imc = pesoKg / (alturaM * alturaM);
+
+            mostrarMensaje('Guardando registro...', 'info');
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('registro')
+                    .insert([
+                        { 
+                            nombre: nombre, 
+                            edad: edad,
+                            altura_cm: alturaCm, 
+                            peso_kg: pesoKg,
+                            imc: imc.toFixed(2)
+                        }
+                    ])
+                    .select('id'); // ¡Importante! Pedimos que nos devuelva el ID del registro creado.
+
+                if (error) {
+                    console.error('Error al guardar en Supabase:', error);
+                    mostrarMensaje(`Error al guardar: ${error.message}`, 'error');
+                } else {
+                    console.log('Registro guardado exitosamente');
+                    mostrarMensaje('¡Registro guardado con éxito! Redirigiendo...', 'exito');
+                    
+                    const registroId = data[0].id; // Obtenemos el ID del nuevo registro.
+
+                    // Redirigir a resultados.html con todos los datos, incluyendo el nuevo ID.
+                    const params = new URLSearchParams({
+                        imc: imc.toFixed(2),
+                        nombre: nombre,
+                        peso: pesoKg.toString(),
+                        altura: alturaCm.toString(),
+                        edad: edad.toString(),
+                        id: registroId // Añadimos el ID a los parámetros.
+                    });
+                    
+                    window.location.href = `resultados.html?${params.toString()}`;
+                }
+            } catch (err) {
+                console.error('Error inesperado:', err);
+                mostrarMensaje('Error inesperado al procesar el formulario. Por favor, intenta de nuevo.', 'error');
+            }
+        });
+
+        function mostrarMensaje(mensaje, tipo, mostrar = true) {
+            statusMessage.textContent = mensaje;
+            statusMessage.style.color = tipo === 'exito' ? 'var(--color-exito)' : (tipo === 'error' ? 'var(--color-error)' : 'var(--color-texto)');
+            
+            if (mostrar) {
+                statusMessage.style.visibility = 'visible';
+                statusMessage.style.opacity = '1';
+            } else {
+                statusMessage.style.visibility = 'hidden';
+                statusMessage.style.opacity = '0';
+            }
+        }
+
+        btnBluetooth.addEventListener('click', async () => {
+            if (!navigator.bluetooth) {
+                mostrarMensaje('Web Bluetooth no es soportado en este navegador.', 'error');
+                return;
+            }
+
+            try {
+                mostrarMensaje('Buscando básculas... Por favor, elige tu dispositivo.', 'info');
+                
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [{ services: ['weight_scale'] }],
+                    optionalServices: ['weight_scale']
+                });
+
+                mostrarMensaje(`Conectando a ${device.name}...`, 'info');
+                const server = await device.gatt.connect();
+                
+                const service = await server.getPrimaryService('weight_scale');
+                const characteristic = await service.getCharacteristic('weight_measurement');
+
+                await characteristic.startNotifications();
+                mostrarMensaje('Sube a la báscula y espera la medición...', 'info');
+
+                characteristic.addEventListener('characteristicvaluechanged', event => {
+                    const peso = parseWeightMeasurement(event.target.value);
+                    pesoInput.value = peso.toFixed(2);
+                    mostrarMensaje(`Peso recibido: ${peso.toFixed(2)} kg`, 'exito');
+                    characteristic.stopNotifications();
+                    device.gatt.disconnect();
+                });
+
+            } catch (error) {
+                console.error('Error de Bluetooth:', error);
+                if (error.name === 'NotFoundError') {
+                    mostrarMensaje('No se encontró ninguna báscula. Asegúrate que esté encendida.', 'error');
+                } else {
+                    mostrarMensaje('Error de conexión. Inténtalo de nuevo.', 'error');
+                }
+            }
+        });
+
+        function parseWeightMeasurement(value) {
+            const flags = value.getUint8(0);
+            const isImperial = flags & 0b1;
+            const weightValue = value.getUint16(1, true);
+            let peso;
+
+            if (isImperial) {
+                peso = (weightValue * 0.01) * 0.453592;
+            } else {
+                // La especificación dice que la resolución es 0.005 kg
+                peso = weightValue * 0.005;
+            }
+            return peso;
+        }
+
+    </script>
+</body>
+</html>
